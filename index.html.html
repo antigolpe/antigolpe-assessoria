@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AntiGolpe — Formulário de Atendimento</title>
+<style>
+:root{
+  --navy:#0D2240;--sky:#2E7FD4;--gold:#D4890A;--gold-l:#F5C842;
+  --red:#A32D2D;--green:#1F6B3A;
+  --bg:#F4F7FB;--card:#fff;--border:#E2E8F0;--text:#1A2332;--muted:#64748B;--light:#F1F5F9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+.header{background:var(--navy);padding:18px 20px;text-align:center}
+.logo{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.logo span{color:var(--gold-l)}
+.logo-s{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px}
+
+.prog-wrap{background:var(--navy);padding:0 20px 14px}
+.prog-bar{height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;margin-bottom:8px;max-width:500px;margin-left:auto;margin-right:auto}
+.prog-fill{height:4px;background:var(--gold-l);border-radius:2px;transition:width .4s ease}
+.prog-steps{display:flex;justify-content:space-between;max-width:500px;margin:0 auto}
+.ps{font-size:9px;font-weight:600;color:rgba(255,255,255,.3);text-align:center;flex:1;text-transform:uppercase;letter-spacing:.05em;transition:color .3s}
+.ps.active{color:var(--gold-l)}.ps.done{color:#7FD49A}
+
+.main{max-width:540px;margin:0 auto;padding:24px 16px 90px}
+
+.step-hd{text-align:center;margin-bottom:20px}
+.step-num{display:inline-block;background:var(--sky);color:#fff;border-radius:20px;padding:3px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.step-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:6px}
+.step-sub{font-size:13px;color:var(--muted);line-height:1.55}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px}
+.field .hint{font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.5}
+input.f,textarea.f,select.f{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;font-family:inherit;color:var(--text);background:var(--card);outline:none;transition:border-color .15s}
+textarea.f{resize:vertical;min-height:80px;line-height:1.5}
+input.f:focus,textarea.f:focus,select.f:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(46,127,212,.1)}
+
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;cursor:pointer;transition:all .15s;background:var(--card);display:flex;align-items:flex-start;gap:10px;user-select:none}
+.opt:hover{border-color:var(--sky);background:#EFF6FF}
+.opt.selected{border-color:var(--sky);background:#EFF6FF}
+.opt-check{width:18px;height:18px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--card)}
+.opt.selected .opt-check{background:var(--sky);border-color:var(--sky)}
+.opt-check svg{width:10px;height:10px;display:none}
+.opt.selected .opt-check svg{display:block}
+.opt-text{flex:1}
+.opt-label{font-size:13px;font-weight:500;color:var(--text)}
+.opt-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.opt-radio .opt-check{border-radius:50%}
+
+.lgpd-check{border:2px solid var(--sky);border-radius:10px;padding:12px 14px;cursor:pointer;background:#EFF6FF;display:flex;align-items:flex-start;gap:10px;margin-top:4px}
+.lgpd-box{width:20px;height:20px;border-radius:5px;border:2px solid var(--sky);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .15s}
+.lgpd-check.checked .lgpd-box{background:var(--sky);border-color:var(--sky)}
+.lgpd-check svg{width:11px;height:11px;display:none}
+.lgpd-check.checked svg{display:block}
+.lgpd-txt{font-size:12px;color:#1E40AF;line-height:1.55}
+.lgpd-txt strong{font-weight:700}
+
+.alert{border-radius:9px;padding:10px 13px;font-size:12px;line-height:1.6;margin-bottom:12px;border-left:3px solid}
+.al-red{background:#FEF2F2;border-color:var(--red);color:#991B1B}
+.al-blue{background:#EFF6FF;border-color:var(--sky);color:#1E40AF}
+.al-green{background:#F0FDF4;border-color:#22C55E;color:#166534}
+.al-gold{background:#FFFBEB;border-color:var(--gold);color:#92400E}
+
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:12px 16px;z-index:100}
+.nav-inner{display:flex;gap:10px;max-width:540px;margin:0 auto}
+.btn{flex:1;padding:12px;border-radius:11px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .15s;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn-back{background:var(--light);color:var(--muted);border:1px solid var(--border)}
+.btn-next{background:var(--navy);color:#fff}
+.btn-next:hover{background:var(--sky)}
+.btn-send{background:var(--green);color:#fff}
+.btn-send:hover{background:#155430}
+.btn-send:disabled{background:var(--muted);cursor:not-allowed;transform:none}
+
+.resumo-row{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.resumo-k{color:var(--muted);min-width:110px;flex-shrink:0}
+.resumo-v{color:var(--text);font-weight:500;flex:1}
+
+.done-screen{text-align:center;padding:32px 16px}
+.done-icon{font-size:56px;margin-bottom:14px}
+.done-title{font-size:22px;font-weight:800;color:var(--green);margin-bottom:8px}
+.done-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+.code-box{background:var(--navy);border-radius:12px;padding:16px 20px;text-align:center}
+.code-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.5);margin-bottom:6px}
+.code-num{font-family:monospace;font-size:26px;font-weight:700;color:var(--gold-l);letter-spacing:4px}
+.code-hint{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}
+
+.privacy-note{font-size:11px;color:var(--muted);text-align:center;padding:0 20px 14px;line-height:1.5}
+
+.export-btn{background:var(--sky);color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;width:100%;margin-top:12px}
+.export-btn:hover{background:#185FA5}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><span>Anti</span>Golpe Assessoria</div>
+  <div class="logo-s">Formulário confidencial de atendimento</div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-bar">
+    <div class="prog-fill" id="pbar" style="width:14%"></div>
+  </div>
+  <div class="prog-steps" id="prog-steps"></div>
+</div>
+
+<div class="main" id="main"></div>
+<p class="privacy-note" id="privacy-note">&#128274; Dados coletados somente com seu consentimento, nos termos da LGPD (Lei n.&#186; 13.709/2018). Nenhuma informação é transmitida pela internet neste formulário.</p>
+
+<div class="nav-bar">
+  <div class="nav-inner" id="nav-btns"></div>
+</div>
+
+<script>
+/* ── ESTADO ── */
+const V={
+  nome:'',idade:'',cidade:'',perfil:'',lgpd_aceito:false,
+  tipos_golpe:[],descricao:'',data_golpe:'',local_golpe:'',valor:'',
+  banco:'',tipo_cartao:'',cartao_bloqueado:'',contestou_banco:'',
+  bo_status:'',bo_num:'',inss_desconto:'',
+  provas:[],
+  urgencia:'',horario_contato:'',forma_contato:'',
+  email:'',whatsapp:'',obs:''
+};
+let step=0;
+const LABELS=['Você','O golpe','Banco','Situação','Documentos','Contato','Enviar'];
+const STEPS=7;
+
+/* ── BARRA DE PROGRESSO ── */
+function renderProg(){
+  const pct=Math.round(((step+1)/STEPS)*100);
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('prog-steps').innerHTML=LABELS.map((l,i)=>{
+    const cls=i<step?'done':i===step?'active':'';
+    return '<div class="ps '+cls+'">'+l+'</div>';
+  }).join('');
+}
+
+/* ── RENDER PRINCIPAL ── */
+function render(){
+  renderProg();
+  const fns=[s0,s1,s2,s3,s4,s5,s6];
+  document.getElementById('main').innerHTML=fns[step]?fns[step]():'';
+  renderNav();
+  bindDynamic();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderNav(){
+  const nb=document.getElementById('nav-btns');
+  if(step===STEPS-1){nb.innerHTML='';return;}
+  if(step===0){
+    nb.innerHTML='<button class="btn btn-next" onclick="next()">Começar &#8594;</button>';
+  }else if(step===STEPS-2){
+    const dis=!V.lgpd_aceito?' disabled':'';
+    nb.innerHTML='<button class="btn btn-back" onclick="prev()">&#8592; Voltar</button>'
+      +'<button class="btn btn-send"'+dis+' onclick="enviar()">Enviar meu caso &#10003;</button>';
+  }else{
+    nb.innerHTML='<button class="btn btn-back" onclick="prev()">&#8592; Voltar</button>'
+      +'<button class="btn btn-next" onclick="next()">Próximo &#8594;</button>';
+  }
+}
+
+/* ── SALVAR CAMPOS DE TEXTO ── */
+function saveText(){
+  ['nome','idade','cidade','descricao','data_golpe','valor','banco','bo_num','email','whatsapp','obs'].forEach(id=>{
+    const e=document.getElementById(id);if(e)V[id]=e.value.trim();
+  });
+}
+function next(){saveText();if(step<STEPS-2){step++;render();}}
+function prev(){saveText();if(step>0){step--;render();}}
+
+/* ── HELPERS DE OPÇÕES ── */
+function checkSVG(){return '<svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+
+function mkOpt(k,v,label,sub){
+  const sel=V[k]===v;
+  return '<div class="opt opt-radio'+(sel?' selected':'')+'" data-k="'+k+'" data-v="'+v+'" onclick="selOpt(this)">'
+    +'<div class="opt-check">'+checkSVG()+'</div>'
+    +'<div class="opt-text"><div class="opt-label">'+label+'</div>'+(sub?'<div class="opt-sub">'+sub+'</div>':'')+'</div></div>';
+}
+function selOpt(el){
+  const k=el.dataset.k,v=el.dataset.v;
+  V[k]=v;
+  document.querySelectorAll('.opt[data-k="'+k+'"]').forEach(o=>o.classList.toggle('selected',o.dataset.v===v));
+}
+
+function mkCheck(arr,v,label,sub){
+  const sel=V[arr].includes(v);
+  return '<div class="opt'+(sel?' selected':'')+'" data-arr="'+arr+'" data-v="'+v+'" onclick="togCheck(this)">'
+    +'<div class="opt-check">'+checkSVG()+'</div>'
+    +'<div class="opt-text"><div class="opt-label">'+label+'</div>'+(sub?'<div class="opt-sub">'+sub+'</div>':'')+'</div></div>';
+}
+function togCheck(el){
+  const arr=el.dataset.arr,v=el.dataset.v,a=V[arr];
+  const i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);
+  el.classList.toggle('selected',a.includes(v));
+}
+
+function mkLgpd(){
+  return '<div class="lgpd-check'+(V.lgpd_aceito?' checked':'')+'" id="lgpd-wrap" onclick="togLgpd()">'
+    +'<div class="lgpd-box">'+checkSVG()+'</div>'
+    +'<div class="lgpd-txt"><strong>Autorizo o uso dos meus dados pessoais</strong> para fins de atendimento pela AntiGolpe Assessoria, conforme a Lei n.&#186; 13.709/2018 (LGPD). Entendo que meus dados não serão compartilhados com terceiros sem meu consentimento e poderei solicitar exclusão a qualquer momento.</div></div>';
+}
+function togLgpd(){
+  V.lgpd_aceito=!V.lgpd_aceito;
+  document.getElementById('lgpd-wrap').classList.toggle('checked',V.lgpd_aceito);
+  const btn=document.querySelector('.btn-send');
+  if(btn)btn.disabled=!V.lgpd_aceito;
+}
+
+/* ── BIND DINÂMICO (BO + INSS) ── */
+function bindDynamic(){
+  document.querySelectorAll('.opt[data-k="bo_status"]').forEach(el=>{
+    el.addEventListener('click',function(){
+      const w=document.getElementById('bo-num-wrap');
+      if(w)w.style.display=this.dataset.v==='sim'?'block':'none';
+    });
+  });
+  document.querySelectorAll('.opt[data-k="inss_desconto"]').forEach(el=>{
+    el.addEventListener('click',function(){
+      const w=document.getElementById('inss-warn');
+      if(w)w.style.display=this.dataset.v==='sim'?'block':'none';
+    });
+  });
+}
+
+/* ══════════════════════════════
+   TELAS
+══════════════════════════════ */
+
+function s0(){
+  return '<div class="step-hd">'
+    +'<div class="step-num">Olá!</div>'
+    +'<div class="step-title">Vamos entender o seu caso</div>'
+    +'<div class="step-sub">Este formulário leva cerca de <strong>5 minutos</strong>. Suas respostas são confidenciais e chegam diretamente para a assessora responsável.</div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="alert al-blue">&#128274; Formulário 100% offline — nenhum dado é enviado pela internet neste momento. Suas informações ficam salvas apenas neste dispositivo.</div>'
+    +'<div class="field"><label>Seu nome completo</label><input class="f" id="nome" value="'+V.nome+'" placeholder="Como prefere ser chamado(a)?"></div>'
+    +'<div class="field"><label>Sua idade</label><input class="f" id="idade" value="'+V.idade+'" placeholder="Ex: 68 anos"></div>'
+    +'<div class="field"><label>Cidade e estado</label><input class="f" id="cidade" value="'+V.cidade+'" placeholder="Ex: Guarulhos / SP"></div>'
+    +'<div class="field"><label>Você é...</label><div class="opts">'
+    +mkOpt('perfil','aposentado','Aposentado(a) pelo INSS','Recebo benefício mensal')
+    +mkOpt('perfil','pensionista','Pensionista','Recebo pensão')
+    +mkOpt('perfil','trabalhador','Trabalhador(a) ativo(a)','CLT ou autônomo')
+    +mkOpt('perfil','desempregado','Desempregado(a)','Sem renda no momento')
+    +'</div></div></div>';}
+
+function s1(){
+  return '<div class="step-hd">'
+    +'<div class="step-num">O que aconteceu</div>'
+    +'<div class="step-title">Conte-nos sobre o golpe</div>'
+    +'<div class="step-sub">Selecione o que se aplica. Pode marcar mais de uma opção.</div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="field"><label>Tipo de golpe (pode marcar mais de um)</label><div class="opts">'
+    +mkCheck('tipos_golpe','clonagem','Compras desconhecidas no cartão','Não fiz essas compras')
+    +mkCheck('tipos_golpe','pix','Transferência Pix que não fiz','Fui enganado(a) ou fizeram sem meu conhecimento')
+    +mkCheck('tipos_golpe','carteira','Perdi ou me roubaram a carteira / celular','Usaram meus documentos ou cartões')
+    +mkCheck('tipos_golpe','consignado','Empréstimo consignado que não contratei','Desconto apareceu no benefício')
+    +mkCheck('tipos_golpe','whatsapp','WhatsApp clonado ou invadido','Alguém usou minha conta para pedir dinheiro')
+    +mkCheck('tipos_golpe','ligacao','Ligação falsa do banco ou empresa','Me convenceram a fazer algo')
+    +mkCheck('tipos_golpe','investimento','Investimento falso (app ou site)','Plataforma sumiu ou bloqueou meu dinheiro')
+    +mkCheck('tipos_golpe','outro','Outro tipo de golpe','Vou descrever abaixo')
+    +'</div></div>'
+    +'<div class="field"><label>Descreva o que aconteceu</label>'
+    +'<div class="hint">Com suas palavras — quanto mais detalhes, melhor.</div>'
+    +'<textarea class="f" id="descricao" placeholder="Ex: Recebi uma ligação dizendo que meu cartão foi clonado...">'+V.descricao+'</textarea></div>'
+    +'<div class="field"><label>Quando aconteceu (aproximadamente)?</label><input class="f" id="data_golpe" value="'+V.data_golpe+'" placeholder="Ex: 10 de março de 2026"></div>'
+    +'<div class="field"><label>Onde você estava?</label><div class="opts">'
+    +mkOpt('local_golpe','em_casa','Em casa','Por telefone, app ou internet')
+    +mkOpt('local_golpe','loja','Em loja ou estabelecimento','Usaram meu cartão físico')
+    +mkOpt('local_golpe','rua','Na rua / transporte','Furtaram minha carteira ou celular')
+    +mkOpt('local_golpe','nao_sei','Não sei','Só percebi depois')
+    +'</div></div>'
+    +'<div class="field"><label>Valor aproximado do prejuízo</label><input class="f" id="valor" value="'+V.valor+'" placeholder="Ex: R$ 1.500,00 — ou ainda não sei o total"></div>'
+    +'</div>';}
+
+function s2(){
+  return '<div class="step-hd">'
+    +'<div class="step-num">Sobre o banco</div>'
+    +'<div class="step-title">Informações do cartão e banco</div>'
+    +'<div class="step-sub">Importante para identificar o caminho jurídico correto.</div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="field"><label>Nome do banco ou financeira</label><input class="f" id="banco" value="'+V.banco+'" placeholder="Ex: Bradesco, Nubank, Caixa, Itaú..."></div>'
+    +'<div class="field"><label>Tipo do cartão / operação</label><div class="opts">'
+    +mkOpt('tipo_cartao','credito','Cartão de crédito comum','')
+    +mkOpt('tipo_cartao','debito','Cartão de débito','')
+    +mkOpt('tipo_cartao','consignado','Cartão consignado INSS','Desconta direto no benefício')
+    +mkOpt('tipo_cartao','beneficio','Cartão de benefício (BPC/LOAS)','')
+    +mkOpt('tipo_cartao','nao_cartao','Não era cartão — era Pix ou TED','')
+    +mkOpt('tipo_cartao','nao_sei','Não sei o tipo','')
+    +'</div></div>'
+    +'<div class="field"><label>O cartão já foi bloqueado?</label><div class="opts">'
+    +mkOpt('cartao_bloqueado','sim_app','Sim — bloqueei pelo aplicativo','')
+    +mkOpt('cartao_bloqueado','sim_ligacao','Sim — liguei e bloquearam','')
+    +mkOpt('cartao_bloqueado','nao','Ainda não consegui bloquear','Preciso de ajuda')
+    +mkOpt('cartao_bloqueado','na','Não se aplica','')
+    +'</div></div>'
+    +'<div class="field"><label>Já entrou em contato com o banco para reclamar?</label><div class="opts">'
+    +mkOpt('contestou_banco','sim_resolveu','Sim — e resolveram','')
+    +mkOpt('contestou_banco','sim_nao_resolveu','Sim — mas não resolveram','')
+    +mkOpt('contestou_banco','sim_analise','Sim — está em análise','')
+    +mkOpt('contestou_banco','banco_negou','O banco disse que não vai ressarcir','Preciso de ajuda para contestar')
+    +mkOpt('contestou_banco','nao','Ainda não entrei em contato','')
+    +'</div></div></div>';}
+
+function s3(){
+  return '<div class="step-hd">'
+    +'<div class="step-num">Situação atual</div>'
+    +'<div class="step-title">O que já foi feito?</div>'
+    +'<div class="step-sub">Marque o que já aconteceu no seu caso.</div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="field"><label>Boletim de Ocorrência (BO)</label><div class="opts">'
+    +mkOpt('bo_status','sim','Sim — já registrei o BO','Tenho o número do protocolo')
+    +mkOpt('bo_status','pendente','Enviei mas ainda não aprovaram','')
+    +mkOpt('bo_status','nao','Ainda não fiz','Não sabia ou não consegui')
+    +'</div></div>'
+    +'<div class="field" id="bo-num-wrap" style="'+(V.bo_status==='sim'?'':'display:none')+'">'
+    +'<label>Número do BO</label><input class="f" id="bo_num" value="'+V.bo_num+'" placeholder="Ex: 1234/2026-SP"></div>'
+    +'<div class="field"><label>Há desconto no benefício INSS que você não autorizou?</label><div class="opts">'
+    +mkOpt('inss_desconto','sim','Sim — há desconto estranho','Situação urgente — precisamos agir')
+    +mkOpt('inss_desconto','nao','Não — meu benefício está normal','')
+    +mkOpt('inss_desconto','nao_sei','Não tenho certeza','Não consigo ver meu extrato')
+    +mkOpt('inss_desconto','na','Não recebo benefício INSS','')
+    +'</div></div>'
+    +'<div id="inss-warn" style="'+(V.inss_desconto==='sim'?'':'display:none')+'">'
+    +'<div class="alert al-red">&#128680; Situação urgente! Cada mês sem cancelar representa um novo desconto. Será priorizado no atendimento.</div></div>'
+    +'<div class="field"><label>Como você está em relação ao caso?</label><div class="opts">'
+    +mkOpt('urgencia','critica','Muito preocupado(a) — afeta minha renda','Preciso de atendimento urgente')
+    +mkOpt('urgencia','alta','Preocupado(a) — tem cobrança chegando','Quero resolver logo')
+    +mkOpt('urgencia','media','Tranquilo(a) por agora','Mas quero resolver da forma certa')
+    +'</div></div></div>';}
+
+function s4(){
+  return '<div class="step-hd">'
+    +'<div class="step-num">Documentos</div>'
+    +'<div class="step-title">O que você já tem?</div>'
+    +'<div class="step-sub">Não se preocupe se não tiver tudo — a assessoria orienta o que falta.</div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="field"><label>Documentos e provas disponíveis</label><div class="opts">'
+    +mkCheck('provas','extrato','Extrato com transações suspeitas','Print do app ou PDF da fatura')
+    +mkCheck('provas','bo','Número do Boletim de Ocorrência','Protocolo registrado')
+    +mkCheck('provas','protocolo_banco','Protocolo do banco','Recebido por SMS, e-mail ou chat')
+    +mkCheck('provas','prints','Prints de mensagens suspeitas','WhatsApp, SMS ou e-mail do golpista')
+    +mkCheck('provas','nota_fiscal','Nota fiscal de compras que realmente fiz','Para provar onde eu estava')
+    +mkCheck('provas','extrato_inss','Extrato do benefício INSS','Mostrando os descontos')
+    +mkCheck('provas','nenhuma','Ainda não tenho nada organizado','A assessoria vai me orientar')
+    +'</div></div>'
+    +'<div class="alert al-gold">&#128242; Você pode enviar os documentos por WhatsApp depois — por enquanto só marque o que tem.</div>'
+    +'</div>';}
+
+function s5(){
+  return '<div class="step-hd">'
+    +'<div class="step-num">Contato</div>'
+    +'<div class="step-title">Como podemos te chamar?</div>'
+    +'<div class="step-sub">Para marcar seu atendimento.</div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="field"><label>WhatsApp (com DDD)</label><input class="f" id="whatsapp" type="tel" value="'+V.whatsapp+'" placeholder="(11) 99999-9999"></div>'
+    +'<div class="field"><label>E-mail</label><input class="f" id="email" type="email" value="'+V.email+'" placeholder="seuemail@exemplo.com"></div>'
+    +'<div class="field"><label>Melhor horário para te chamar</label><div class="opts">'
+    +mkOpt('horario_contato','manha','Manhã (8h às 12h)','')
+    +mkOpt('horario_contato','tarde','Tarde (13h às 17h)','')
+    +mkOpt('horario_contato','noite','Noite (18h às 20h)','')
+    +mkOpt('horario_contato','qualquer','Qualquer horário','')
+    +'</div></div>'
+    +'<div class="field"><label>Como prefere ser atendido(a)?</label><div class="opts">'
+    +mkOpt('forma_contato','audio','Por áudio no WhatsApp','Mais fácil para mim')
+    +mkOpt('forma_contato','texto','Por texto no WhatsApp','Prefiro escrever')
+    +mkOpt('forma_contato','video','Por videochamada','Quero ver a assessora')
+    +mkOpt('forma_contato','ligacao','Por ligação telefônica','Prefiro ligar')
+    +'</div></div>'
+    +'<div class="field"><label>Alguma informação adicional? (opcional)</label>'
+    +'<textarea class="f" id="obs" placeholder="Qualquer detalhe que não coube nas perguntas anteriores...">'+V.obs+'</textarea></div>'
+    +'</div>';}
+
+function s6(){
+  const tipoMap={clonagem:'Compras indevidas',pix:'Pix fraudulento',carteira:'Carteira/celular furtado',consignado:'Consignado indevido',whatsapp:'WhatsApp clonado',ligacao:'Ligação falsa',investimento:'Falso investimento',outro:'Outro'};
+  const urgMap={critica:'Urgente',alta:'Alta',media:'Moderada'};
+  const tipos=V.tipos_golpe.map(t=>tipoMap[t]||t).join(', ')||'—';
+  return '<div class="step-hd">'
+    +'<div class="step-num">Revisar e enviar</div>'
+    +'<div class="step-title">Tudo certo?</div>'
+    +'<div class="step-sub">Revise antes de finalizar. Você pode voltar e corrigir.</div>'
+    +'</div>'
+    +'<div class="card">'
+    +'<div class="resumo-row"><span class="resumo-k">Nome</span><span class="resumo-v">'+(V.nome||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Perfil</span><span class="resumo-v">'+(V.perfil||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Cidade</span><span class="resumo-v">'+(V.cidade||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Tipo do golpe</span><span class="resumo-v">'+tipos+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Valor</span><span class="resumo-v">'+(V.valor||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Banco</span><span class="resumo-v">'+(V.banco||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">BO</span><span class="resumo-v">'+(V.bo_status==='sim'?'Registrado'+(V.bo_num?' ('+V.bo_num+')':''):V.bo_status||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Desconto INSS</span><span class="resumo-v">'+(V.inss_desconto||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Urgência</span><span class="resumo-v">'+(urgMap[V.urgencia]||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">WhatsApp</span><span class="resumo-v">'+(V.whatsapp||'—')+'</span></div>'
+    +'<div class="resumo-row"><span class="resumo-k">Horário</span><span class="resumo-v">'+(V.horario_contato||'—')+'</span></div>'
+    +'</div>'
+    +(V.inss_desconto==='sim'?'<div class="alert al-red">&#128680; Caso urgente — você será contatado(a) prioritariamente.</div>':'')
+    +'<div class="card" style="margin-top:12px">'
+    +'<div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Consentimento LGPD (obrigatório)</div>'
+    +mkLgpd()
+    +'</div>'
+    +'<div style="height:80px"></div>';}
+
+/* ── ENVIO / EXPORTAÇÃO ── */
+function enviar(){
+  if(!V.lgpd_aceito)return;
+  saveText();
+  const codigo='AG'+Date.now().toString(36).toUpperCase().slice(-6);
+  const dados={...V,codigo,data_envio:new Date().toLocaleString('pt-BR')};
+  window._dadosEnvio=dados;
+  step=STEPS-1;renderProg();
+  document.getElementById('nav-btns').innerHTML='';
+  document.getElementById('privacy-note').style.display='none';
+  document.getElementById('main').innerHTML=doneTela(codigo,dados);
+}
+
+function doneTela(codigo,dados){
+  return '<div class="done-screen">'
+    +'<div class="done-icon">&#128737;</div>'
+    +'<div class="done-title">Caso registrado!</div>'
+    +'<div class="done-sub">Suas informações foram salvas neste dispositivo. Exporte o arquivo abaixo e encaminhe à assessoria pelo canal combinado.</div>'
+    +'<div class="code-box"><div class="code-label">Código do caso</div><div class="code-num">'+codigo+'</div><div class="code-hint">Guarde este código para acompanhar seu caso</div></div>'
+    +(dados.inss_desconto==='sim'?'<div class="alert al-red" style="margin-top:14px;text-align:left">&#128680; <strong>Caso urgente!</strong> Enquanto aguarda, ligue para o banco e peça o bloqueio do cartão consignado.</div>':'')
+    +'<div class="alert al-green" style="margin-top:10px;text-align:left">&#9989; Reúna: extrato do cartão/benefício, número do BO e prints de mensagens suspeitas para enviar por WhatsApp.</div>'
+    +'<button class="export-btn" onclick="exportarJSON()">&#11015; Exportar dados do caso (.json)</button>'
+    +'<p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">O arquivo exportado contém apenas os dados que você preencheu. Compartilhe somente com a assessoria.</p>'
+    +'</div>';}
+
+function exportarJSON(){
+  const dados=window._dadosEnvio;
+  if(!dados)return;
+  const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='caso_'+dados.codigo+'_antigolpe.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
